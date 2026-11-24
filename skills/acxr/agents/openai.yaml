@@ -1,0 +1,6 @@
+interface:
+  display_name: "Codex review mode (Astra)"
+  short_description: "Every batch of code is reviewed by GPT Astra 6.2 (high) until clean"
+  default_prompt: "$acxr"
+policy:
+  allow_implicit_invocation: false

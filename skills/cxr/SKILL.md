@@ -1,6 +1,6 @@
 ---
 name: cxr
-description: Turns on Codex review mode for the rest of the session. From then on, every batch of code you write is reviewed by GPT Sol (gpt-6.1-sol, xhigh) as a T3 review delegate briefed with the change's intent and scope; you make the smallest fix for each finding you agree with and re-review until clean, before you call the work done. Invoke ONLY when the user types `/cxr` or their message contains the literal token `cxr`. Never invoke it for a general "review this" request or on your own initiative.
+description: Turns on Codex review mode for the rest of the session. From then on, every batch of code you write is reviewed by GPT Sol (gpt-6.1-sol, xhigh) as a T3 review delegate briefed with the change's intent and scope; you make the smallest fix for each finding you agree with and re-review until clean, before you call the work done. Invoke ONLY when the user types `/cxr` (Claude Code, Antigravity) or `$cxr` (Codex), or their message contains the literal token `cxr`. Never invoke it for a general "review this" request or on your own initiative.
 argument-hint: "[task]"
 allowed-tools: mcp__t3-code__orchestrator_capabilities, mcp__t3-code__delegate_task, mcp__t3-code__task_cancel, Bash(codex exec:*)
 ---
@@ -11,7 +11,7 @@ This turns on a standing rule for the rest of the session. It is not a one-time 
 
 The review is there to make the change correct, not bigger. Make the smallest changes that answer real findings, watch for scope creep, and don't be afraid to push back.
 
-Input, if any: $ARGUMENTS
+Input, if any: the text after the skill's name in the message that invoked it (Claude Code also passes it as an `ARGUMENTS:` line at the end of this skill).
 
 If the input (or the rest of the user's message) describes a task, start on it now with the rule in force. If there is no task, the rule applies to whatever the user asks next. Code you already wrote earlier in this session that has not been reviewed counts as the first batch, so review it now. If there is nothing to review yet, say in one line that review mode is on.
 
@@ -38,13 +38,13 @@ Every round, including a re-review, is a new `delegate_task`. The child has no h
 
 The child runs with the thread's permissions, not a read-only sandbox, so the brief's "Review only" line is what keeps it from editing. If a reviewer changes files anyway, stop and tell the user before touching anything.
 
-Outside T3 Code (no T3 tools listed, and a direct `orchestrator_capabilities` call fails), send the same brief to the Codex CLI. Write the brief to a file in your scratchpad, then run from the repo root with `run_in_background: true`:
+Outside T3 Code (no T3 tools listed, and a direct `orchestrator_capabilities` call fails), send the same brief to the Codex CLI. Write the brief to a file in your scratchpad directory (else the system temp directory), then run from the repo root in the background (in Claude Code, Bash with `run_in_background: true`) or with a long timeout, since an xhigh run can take more than 10 minutes:
 
 ```bash
 codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh -c sandbox_mode=read-only -o <out-file> - < <brief-file>
 ```
 
-When notified that it exited, read `<out-file>`, which holds only the final reply. Put both files outside the repo with new names each round. Keep `sandbox_mode=read-only`: the user's Codex config defaults to full access.
+When it has exited, read `<out-file>`, which holds only the final reply. Put both files outside the repo with new names each round. Keep `sandbox_mode=read-only`: the user's Codex config defaults to full access. If your own sandbox blocks the command (no network), ask for approval to run it outside the sandbox.
 
 ### The brief
 

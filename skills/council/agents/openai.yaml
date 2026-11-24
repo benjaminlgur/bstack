@@ -1,0 +1,6 @@
+interface:
+  display_name: "Council"
+  short_description: "Review council: Claude Opus 5.5, GPT Sol 6.1 and Gemini 4 Neon"
+  default_prompt: "Use $council to review the current changes."
+policy:
+  allow_implicit_invocation: false

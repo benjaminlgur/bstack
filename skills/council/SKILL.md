@@ -1,15 +1,13 @@
 ---
 name: council
-description: Convenes a three-member council (Claude Opus 5.5, GPT Sol 6.1 and Gemini 4 Neon, all at xhigh reasoning) on the user's request, usually a review or feedback, then fixes what you agree with and re-reviews until all members are satisfied. Invoke ONLY when the user types `/council`. Never invoke it for a general review request or on your own initiative.
+description: Convenes a three-member council (Claude Opus 5.5, GPT Sol 6.1 and Gemini 4 Neon, all at xhigh reasoning) on the user's request, usually a review or feedback, then fixes what you agree with and re-reviews until all members are satisfied. Invoke ONLY when the user explicitly invokes it, by typing `/council` (Claude Code, Antigravity) or `$council` (Codex). Never invoke it for a general review request or on your own initiative.
 argument-hint: "[what the council should review or weigh in on]"
 disable-model-invocation: true
 ---
 
 # Council
 
-Request, if any: $ARGUMENTS
-
-If the request is empty, the council takes up whatever the user's message or the current task is about.
+The request is the text after the skill's name in the message that invoked it (Claude Code also passes it as an `ARGUMENTS:` line at the end of this skill). If it is empty, the council takes up whatever the user's message or the current task is about.
 
 Before an audit, address outstanding PR comments, fix known issues, and run
 relevant checks. Give the council the updated implementation; do not defer known
@@ -27,8 +25,9 @@ round:
 | GPT Sol 6.1 | `gpt-6.1-sol` | `xhigh` |
 | Gemini 4 Neon | `gemini-4-neon` | `xhigh` |
 
-If a member is unavailable, or only at a different model or effort, report it
-instead of substituting, and run the council with the members that are
+Each member is a separate run, even when you are running on one of these models
+yourself. If a member is unavailable, or only at a different model or effort,
+report it instead of substituting, and run the council with the members that are
 available.
 
 ## Starting the members
@@ -46,26 +45,33 @@ lists. If a member's provider is disabled (`canRunChildTask: false`), or lacks
 its model or `xhigh`, report that and go on without it (see Members). Each new
 round is a new `delegate_task`, not a message to an earlier delegate.
 
-**In Claude Code outside T3:** Gemini 4 Neon runs only through T3 Code's
-Antigravity provider, and this skill has no CLI command for it. Tell the user
-it is not running, and run Opus and Sol as CLI processes, each in its own Bash
-call with `run_in_background: true` (an xhigh run can outlast the 10-minute
-foreground limit), both from the project root:
+**Outside T3 Code** (Claude Code, Codex or Antigravity on its own): run each
+member as a CLI process, all in parallel, from the project root. An xhigh run
+can take more than 10 minutes, so run each one in the background (in Claude
+Code, its own Bash call with `run_in_background: true`) or with a long timeout:
 
 ```bash
 codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh -s read-only --skip-git-repo-check -C <project-root> -o <sol-out-file> "Read the council brief at <brief-file> and follow it."
 claude -p "Read the council brief at <brief-file> and follow it." --model claude-opus-5-5 --effort xhigh --permission-mode plan --add-dir <brief-dir> > <opus-out-file>
+agy -p "Read the council brief at <brief-file> and follow it." --model gemini-4-neon-xhigh --mode plan --add-dir <brief-dir> --print-timeout 60m > <gemini-out-file>
 ```
 
-- Use `claude -p` for Opus, not the Agent tool: the Agent tool's `opus` alias
-  runs on this session's own model whenever that is any Opus, so it cannot pin
-  Opus 5.5.
-- Keep the prompt directly after `-p`. `--add-dir` takes several values and
-  swallows a prompt placed after it.
-- When you are notified that both exited, read the two output files.
-  `<sol-out-file>` holds only Sol's final answer. If a run failed, show the user
-  its error (not logged in, model unavailable, usage limit) instead of switching
-  models, and go on with the members that ran.
+- Keep each prompt directly after `-p`. `--add-dir` takes several values and
+  swallows a prompt placed after it. `claude` and `agy` have no `-C`, so start
+  them in the project root.
+- In Claude Code, use `claude -p` for Opus, not the Agent tool: the Agent tool's
+  `opus` alias runs on the session's own model whenever that is any Opus, so it
+  cannot pin Opus 5.5.
+- `agy` takes the effort in the model slug. If `agy models` lists no
+  `gemini-4-neon` slug at `xhigh`, report that and go on without Gemini. `agy`
+  needs one interactive sign-in first; `authentication required` means the user
+  has to run `agy` once.
+- If your sandbox blocks a command (no network, or writes outside the
+  workspace), ask for approval to run it outside the sandbox.
+- When all have exited, read the output files. `<sol-out-file>` holds only Sol's
+  final answer. If a run failed, show the user its error (not logged in, model
+  unavailable, usage limit) instead of switching models, and go on with the
+  members that ran.
 
 Put the brief and output files outside the project (your scratchpad directory,
 else the system temp directory) and use new names each round, so they never show
@@ -79,8 +85,11 @@ see it, such as uncommitted changes, a base branch, a commit, or file paths; the
 checks you ran and their results; known trade-offs); and what to return.
 
 For review or feedback, tell them to stay read-only: no edits, commits, pushes,
-or PR comments. The CLI runs enforce this (`-s read-only` for Sol,
-`--permission-mode plan` for Opus); T3 delegates rely on the instruction.
+or PR comments. The CLI runs back this up for Sol (`-s read-only`) and Opus
+(`--permission-mode plan`); `agy --mode plan` investigates read-only but its docs
+don't promise it blocks writes, and T3 delegates rely on the instruction alone.
+Check `git status` after each round, and if a member changed files, stop and tell
+the user before touching anything.
 
 For a code review, ask each member for a score out of 10 along with its findings.
 
