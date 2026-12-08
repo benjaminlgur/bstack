@@ -68,7 +68,7 @@ agy -p "Read the council brief at <brief-file> and follow it." --model gemini-4-
   has to run `agy` once.
 - If your sandbox blocks a command (no network, or writes outside the
   workspace), ask for approval to run it outside the sandbox.
-- When all have exited, read the output files. `<sol-out-file>` holds only Sol's
+- Read each output file as its process exits. `<sol-out-file>` holds only Sol's
   final answer. If a run failed, show the user its error (not logged in, model
   unavailable, usage limit) instead of switching models, and go on with the
   members that ran.
@@ -92,8 +92,17 @@ Check `git status` after each round, and if a member changed files, stop and tel
 the user before touching anything.
 
 For a code review, ask each member for a score out of 10 along with its findings.
+Tell code-review members not to deduct points for missing permanent tests on
+narrow fixes, UI polish, or exotic edges when the author provides verification
+proof, and to flag low-value or redundant new tests in the diff.
 
 ## Rounds
+
+Do not wait idle. When a member's result arrives, check its findings against the
+code at once and decide what to fix while the other members run. Do not edit
+files while another member is still reviewing the same checkout. If the user's
+instructions mark a member as non-blocking, do not wait for it; treat a late
+result as feedback and do not record its score.
 
 Collect every member's response and summarize the useful findings,
 disagreements, and recommended next steps.
@@ -108,7 +117,8 @@ your reasons for anything you declined. Continue until every member is
 satisfied with the outcome.
 
 Do not let repeated reviews result in scope creep. It is your job to fight to
-keep scope limited.
+keep scope limited. Never add tests or extract helpers solely to satisfy
+optional nits or chase a higher score once real bugs are fixed.
 
 ## Reporting
 
