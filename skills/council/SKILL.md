@@ -1,6 +1,6 @@
 ---
 name: council
-description: Convenes a three-member council (Claude Opus 5.5, GPT Sol 6.1 and Gemini 4 Neon, all at xhigh reasoning) on the user's request, usually a review or feedback, then fixes what you agree with and re-reviews until all members are satisfied. Invoke ONLY when the user explicitly invokes it, by typing `/council` (Claude Code, Antigravity) or `$council` (Codex). Never invoke it for a general review request or on your own initiative.
+description: Convenes a three-member council (Claude Opus 5.5, GPT Sol 6.1 and Gemini 4 Neon, all at high reasoning) on the user's request, usually a review or feedback, then fixes what you agree with and re-reviews until all members are satisfied. Invoke ONLY when the user explicitly invokes it, by typing `/council` (Claude Code, Antigravity) or `$council` (Codex). Never invoke it for a general review request or on your own initiative.
 argument-hint: "[what the council should review or weigh in on]"
 disable-model-invocation: true
 ---
@@ -21,9 +21,9 @@ round:
 
 | Member | Model | Reasoning effort |
 | --- | --- | --- |
-| Claude Opus 5.5 | `claude-opus-5-5` | `xhigh` |
-| GPT Sol 6.1 | `gpt-6.1-sol` | `xhigh` |
-| Gemini 4 Neon | `gemini-4-neon` | `xhigh` |
+| Claude Opus 5.5 | `claude-opus-5-5` | `high` |
+| GPT Sol 6.1 | `gpt-6.1-sol` | `high` |
+| Gemini 4 Neon | `gemini-4-neon` | `high` |
 
 Each member is a separate run, even when you are running on one of these models
 yourself. If a member is unavailable, or only at a different model or effort,
@@ -36,24 +36,24 @@ available.
 once, then call `delegate_task` once per member in the same turn, with
 `role: "review"` for a review:
 
-- Opus: `target: {providerInstanceId: "claudeAgent", model: "claude-opus-5-5", options: {effort: "xhigh"}}`
-- Sol: `target: {providerInstanceId: "codex", model: "gpt-6.1-sol", options: {reasoningEffort: "xhigh"}}`
-- Gemini: `target: {providerInstanceId: "antigravity", model: "gemini-4-neon", options: {thought_level: "xhigh"}}`
+- Opus: `target: {providerInstanceId: "claudeAgent", model: "claude-opus-5-5", options: {effort: "high"}}`
+- Sol: `target: {providerInstanceId: "codex", model: "gpt-6.1-sol", options: {reasoningEffort: "high"}}`
+- Gemini: `target: {providerInstanceId: "antigravity", model: "gemini-4-neon", options: {thought_level: "high"}}`
 
 If `orchestrator_capabilities` lists different ids or option names, use what it
 lists. If a member's provider is disabled (`canRunChildTask: false`), or lacks
-its model or `xhigh`, report that and go on without it (see Members). Each new
+its model or `high`, report that and go on without it (see Members). Each new
 round is a new `delegate_task`, not a message to an earlier delegate.
 
 **Outside T3 Code** (Claude Code, Codex or Antigravity on its own): run each
-member as a CLI process, all in parallel, from the project root. An xhigh run
-can take more than 10 minutes, so run each one in the background (in Claude
+member as a CLI process, all in parallel, from the project root. A high-effort
+run can take more than 10 minutes, so run each one in the background (in Claude
 Code, its own Bash call with `run_in_background: true`) or with a long timeout:
 
 ```bash
-codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh -s read-only --skip-git-repo-check -C <project-root> -o <sol-out-file> "Read the council brief at <brief-file> and follow it."
-claude -p "Read the council brief at <brief-file> and follow it." --model claude-opus-5-5 --effort xhigh --permission-mode plan --add-dir <brief-dir> > <opus-out-file>
-agy -p "Read the council brief at <brief-file> and follow it." --model gemini-4-neon-xhigh --mode plan --add-dir <brief-dir> --print-timeout 60m > <gemini-out-file>
+codex exec -m gpt-6.1-sol -c model_reasoning_effort=high -s read-only --skip-git-repo-check -C <project-root> -o <sol-out-file> "Read the council brief at <brief-file> and follow it."
+claude -p "Read the council brief at <brief-file> and follow it." --model claude-opus-5-5 --effort high --permission-mode plan --add-dir <brief-dir> > <opus-out-file>
+agy -p "Read the council brief at <brief-file> and follow it." --model gemini-4-neon-high --mode plan --add-dir <brief-dir> --print-timeout 60m > <gemini-out-file>
 ```
 
 - Keep each prompt directly after `-p`. `--add-dir` takes several values and
@@ -63,7 +63,7 @@ agy -p "Read the council brief at <brief-file> and follow it." --model gemini-4-
   `opus` alias runs on the session's own model whenever that is any Opus, so it
   cannot pin Opus 5.5.
 - `agy` takes the effort in the model slug. If `agy models` lists no
-  `gemini-4-neon` slug at `xhigh`, report that and go on without Gemini. `agy`
+  `gemini-4-neon` slug at `high`, report that and go on without Gemini. `agy`
   needs one interactive sign-in first; `authentication required` means the user
   has to run `agy` once.
 - If your sandbox blocks a command (no network, or writes outside the

@@ -6,7 +6,7 @@ Agent skills for Claude Code, Codex and Antigravity.
 | --- | --- |
 | [`cxr`](skills/cxr/SKILL.md) | Codex review mode: every batch of code the agent writes for the rest of the session is reviewed by GPT Sol (xhigh), fixed, and re-reviewed until clean. |
 | [`acxr`](skills/acxr/SKILL.md) | Same as `cxr`, but reviews with GPT Astra 6.2 (high) instead of Sol. |
-| [`council`](skills/council/SKILL.md) | Convenes a three-member council (Claude Opus 5.5, GPT Sol 6.1 and Gemini 4 Neon, all xhigh) to review the work, then fixes and re-reviews until all are satisfied. |
+| [`council`](skills/council/SKILL.md) | Convenes a three-member council (Claude Opus 5.5, GPT Sol 6.1 and Gemini 4 Neon, all high) to review the work, then fixes and re-reviews until all are satisfied. |
 | [`linux-browser-use`](skills/linux-browser-use/SKILL.md) | Uses the Playwright extension bridge to work in an existing signed-in Brave tab on Linux. Specify the profile, tab, and task. |
 
 Invoke it with `/linux-browser-use` in Claude Code and Antigravity or `$linux-browser-use` in Codex.
