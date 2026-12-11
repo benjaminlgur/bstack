@@ -1,6 +1,6 @@
 ---
 name: council
-description: Convenes a three-member council (Claude Opus 5.5, GPT Sol 6.1 and Gemini 4 Neon, all at high reasoning) on the user's request, usually a review or feedback, then fixes what you agree with and re-reviews until all members are satisfied. Invoke ONLY when the user explicitly invokes it, by typing `/council` (Claude Code, Antigravity) or `$council` (Codex). Never invoke it for a general review request or on your own initiative.
+description: Convenes a three-member council (Claude Opus 5.5, GPT Astra 6.3 and Gemini 4 Neon, all at high reasoning) on the user's request, usually a review or feedback, then fixes what you agree with and re-reviews until all members are satisfied. Invoke ONLY when the user explicitly invokes it, by typing `/council` (Claude Code, Antigravity) or `$council` (Codex). Never invoke it for a general review request or on your own initiative.
 argument-hint: "[what the council should review or weigh in on]"
 disable-model-invocation: true
 ---
@@ -22,7 +22,7 @@ round:
 | Member | Model | Reasoning effort |
 | --- | --- | --- |
 | Claude Opus 5.5 | `claude-opus-5-5` | `high` |
-| GPT Sol 6.1 | `gpt-6.1-sol` | `high` |
+| GPT Astra 6.3 | `gpt-6.3-astra` | `high` |
 | Gemini 4 Neon | `gemini-4-neon` | `high` |
 
 Each member is a separate run, even when you are running on one of these models
@@ -37,7 +37,7 @@ once, then call `delegate_task` once per member in the same turn, with
 `role: "review"` for a review:
 
 - Opus: `target: {providerInstanceId: "claudeAgent", model: "claude-opus-5-5", options: {effort: "high"}}`
-- Sol: `target: {providerInstanceId: "codex", model: "gpt-6.1-sol", options: {reasoningEffort: "high"}}`
+- Astra: `target: {providerInstanceId: "codex", model: "gpt-6.3-astra", options: {reasoningEffort: "high"}}`
 - Gemini: `target: {providerInstanceId: "antigravity", model: "gemini-4-neon", options: {thought_level: "high"}}`
 
 If `orchestrator_capabilities` lists different ids or option names, use what it
@@ -51,7 +51,7 @@ run can take more than 10 minutes, so run each one in the background (in Claude
 Code, its own Bash call with `run_in_background: true`) or with a long timeout:
 
 ```bash
-codex exec -m gpt-6.1-sol -c model_reasoning_effort=high -s read-only --skip-git-repo-check -C <project-root> -o <sol-out-file> "Read the council brief at <brief-file> and follow it."
+codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s read-only --skip-git-repo-check -C <project-root> -o <astra-out-file> "Read the council brief at <brief-file> and follow it."
 claude -p "Read the council brief at <brief-file> and follow it." --model claude-opus-5-5 --effort high --permission-mode plan --add-dir <brief-dir> > <opus-out-file>
 agy -p "Read the council brief at <brief-file> and follow it." --model gemini-4-neon-high --mode plan --add-dir <brief-dir> --print-timeout 60m > <gemini-out-file>
 ```
@@ -68,7 +68,7 @@ agy -p "Read the council brief at <brief-file> and follow it." --model gemini-4-
   has to run `agy` once.
 - If your sandbox blocks a command (no network, or writes outside the
   workspace), ask for approval to run it outside the sandbox.
-- Read each output file as its process exits. `<sol-out-file>` holds only Sol's
+- Read each output file as its process exits. `<astra-out-file>` holds only Astra's
   final answer. If a run failed, show the user its error (not logged in, model
   unavailable, usage limit) instead of switching models, and go on with the
   members that ran.
@@ -85,7 +85,7 @@ see it, such as uncommitted changes, a base branch, a commit, or file paths; the
 checks you ran and their results; known trade-offs); and what to return.
 
 For review or feedback, tell them to stay read-only: no edits, commits, pushes,
-or PR comments. The CLI runs back this up for Sol (`-s read-only`) and Opus
+or PR comments. The CLI runs back this up for Astra (`-s read-only`) and Opus
 (`--permission-mode plan`); `agy --mode plan` investigates read-only but its docs
 don't promise it blocks writes, and T3 delegates rely on the instruction alone.
 Check `git status` after each round, and if a member changed files, stop and tell
@@ -133,7 +133,7 @@ Rounds: 2
 | Delegate | Round 1 | Round 2 |
 | --- | --- | --- |
 | Claude Opus 5.5 | 7/10 | 9/10 |
-| GPT Sol 6.1 | 8/10 | 10/10 |
+| GPT Astra 6.3 | 8/10 | 10/10 |
 | Gemini 4 Neon | 8/10 | 9/10 |
 ```
 
