@@ -6,12 +6,13 @@ Agent skills for Claude Code, Codex and Antigravity.
 | --- | --- |
 | [`cxr`](skills/cxr/SKILL.md) | Codex review mode: every batch of code the agent writes for the rest of the session is reviewed by GPT Sol (xhigh), fixed, and re-reviewed until clean. |
 | [`acxr`](skills/acxr/SKILL.md) | Same as `cxr`, but reviews with GPT Astra 6.2 (high) instead of Sol. |
+| [`oxr`](skills/oxr/SKILL.md) | Runs the `cxr` review loop with the latest Claude Opus at xhigh effort. |
 | [`council`](skills/council/SKILL.md) | Convenes a three-member council (Claude Opus 5.5, GPT Astra 6.3 and Gemini 4 Neon, all high) to review the work, then fixes and re-reviews until all are satisfied. |
 | [`linux-browser-use`](skills/linux-browser-use/SKILL.md) | Uses the Playwright extension bridge to work in an existing signed-in Brave tab on Linux. Specify the profile, tab, and task. |
 
 Invoke it with `/linux-browser-use` in Claude Code and Antigravity or `$linux-browser-use` in Codex.
 
-The three review skills are explicit-only: invoke them with `/cxr`, `/acxr`, `/council` in Claude Code and Antigravity, or `$cxr`, `$acxr`, `$council` in Codex.
+Invoke the review skills explicitly with `/cxr`, `/acxr`, `/oxr`, or `/council` in Claude Code and Antigravity, or `$cxr`, `$acxr`, `$oxr`, or `$council` in Codex.
 
 They work best in T3 Code, where they delegate through its `delegate_task` tool. Elsewhere they fall back to the CLIs: `codex exec` for Sol and Astra, `claude -p` for Opus, and `agy -p` (the Antigravity CLI) for Gemini. A council member whose CLI isn't installed or signed in is reported and skipped.
 

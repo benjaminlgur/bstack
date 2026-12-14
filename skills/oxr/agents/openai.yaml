@@ -1,0 +1,6 @@
+interface:
+  display_name: "Claude Opus review mode"
+  short_description: "Review each batch with the latest Claude Opus at xhigh effort"
+  default_prompt: "$oxr"
+policy:
+  allow_implicit_invocation: false
