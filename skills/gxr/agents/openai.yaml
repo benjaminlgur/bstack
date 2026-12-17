@@ -1,0 +1,6 @@
+interface:
+  display_name: "Gemini Neon review mode"
+  short_description: "Review each batch with Gemini 4 Neon at xhigh effort"
+  default_prompt: "$gxr"
+policy:
+  allow_implicit_invocation: false
