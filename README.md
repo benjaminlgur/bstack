@@ -5,7 +5,7 @@ Agent skills for Claude Code, Codex and Antigravity.
 | Skill | What it does |
 | --- | --- |
 | [`cxr`](skills/cxr/SKILL.md) | Codex review mode: every batch of code the agent writes for the rest of the session is reviewed by GPT Sol (xhigh), fixed, and re-reviewed until clean. |
-| [`acxr`](skills/acxr/SKILL.md) | Same as `cxr`, but reviews with GPT Astra 6.2 (high) instead of Sol. |
+| [`acxr`](skills/acxr/SKILL.md) | Same as `cxr`, but reviews with GPT Astra 6.3 (high) instead of Sol. |
 | [`oxr`](skills/oxr/SKILL.md) | Runs the `cxr` review loop with Claude Opus 5.6 at xhigh effort. |
 | [`gxr`](skills/gxr/SKILL.md) | Runs the `cxr` review loop with Gemini 4 Neon at xhigh effort. |
 | [`council`](skills/council/SKILL.md) | Convenes a three-member council (Claude Opus 5.6, GPT Astra 6.3 and Gemini 4 Neon, all high) to review the work, then fixes and re-reviews until all are satisfied. |

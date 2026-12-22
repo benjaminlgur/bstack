@@ -1,6 +1,6 @@
 ---
 name: acxr
-description: Turns on Codex review mode for the rest of the session. From then on, every batch of code you write is reviewed by GPT Astra 6.2 (gpt-6.2-astra, high) as a T3 review delegate briefed with the change's intent and scope; you make the smallest fix for each finding you agree with and re-review until clean, before you call the work done. Invoke ONLY when the user types `/acxr` (Claude Code, Antigravity) or `$acxr` (Codex), or their message contains the literal token `acxr`. Never for plain `cxr`, which is the Sol version. Never invoke it for a general "review this" request or on your own initiative.
+description: Turns on Codex review mode for the rest of the session. From then on, every batch of code you write is reviewed by GPT Astra 6.3 (gpt-6.3-astra, high) as a T3 review delegate briefed with the change's intent and scope; you make the smallest fix for each finding you agree with and re-review until clean, before you call the work done. Invoke ONLY when the user types `/acxr` (Claude Code, Antigravity) or `$acxr` (Codex), or their message contains the literal token `acxr`. Never for plain `cxr`, which is the Sol version. Never invoke it for a general "review this" request or on your own initiative.
 argument-hint: "[task]"
 allowed-tools: mcp__t3-code__orchestrator_capabilities, mcp__t3-code__delegate_task, mcp__t3-code__task_cancel, Bash(codex exec:*)
 ---
@@ -30,7 +30,7 @@ If the input (or the rest of the user's message) describes a task, start on it n
 
 Each round is one review delegate in T3 Code.
 
-1. Call `orchestrator_capabilities` once per thread, before the first review. Target provider `codex`, model `gpt-6.2-astra`, with the effort option (currently `reasoningEffort`) set to `high`. If that model or effort is not listed, or a call errors (not logged in, usage limit), stop and show the user the error instead of switching models or reviewing the code yourself.
+1. Call `orchestrator_capabilities` once per thread, before the first review. Target provider `codex`, model `gpt-6.3-astra`, with the effort option (currently `reasoningEffort`) set to `high`. If that model or effort is not listed, or a call errors (not logged in, usage limit), stop and show the user the error instead of switching models or reviewing the code yourself.
 2. Start the round with `delegate_task`: `role: "review"`, `mode: "async"`, default `shared` isolation (a worktree would leave out your uncommitted changes), the target above, the brief below as `task`, and a new `clientRequestId` each round. Save the `taskId`.
 3. Wait for the completion notice and follow the `next` the call returns. Don't poll, don't start a second reviewer, and don't edit the files under review while it runs, or Astra is reviewing a moving target. A timeout, error, or empty reply is not approval: `task_cancel` it and start a fresh round with the same brief.
 
@@ -41,7 +41,7 @@ The child runs with the thread's permissions, not a read-only sandbox, so the br
 Outside T3 Code (no T3 tools listed, and a direct `orchestrator_capabilities` call fails), send the same brief to the Codex CLI. Write the brief to a file in your scratchpad directory (else the system temp directory), then run from the repo root in the background (in Claude Code, Bash with `run_in_background: true`) or with a long timeout, since a review can take more than 10 minutes:
 
 ```bash
-codex exec -m gpt-6.2-astra -c model_reasoning_effort=high -c sandbox_mode=read-only -o <out-file> - < <brief-file>
+codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -c sandbox_mode=read-only -o <out-file> - < <brief-file>
 ```
 
 When it has exited, read `<out-file>`, which holds only the final reply. Put both files outside the repo with new names each round. Keep `sandbox_mode=read-only`: the user's Codex config defaults to full access. If your own sandbox blocks the command (no network), ask for approval to run it outside the sandbox.
