@@ -1,15 +1,15 @@
 ---
 name: oxr
-description: Turns on session-wide code review by the latest Claude Opus at xhigh effort. Review each batch, fix agreed findings, and re-review until clean. Invoke only when the user types `/oxr` (Claude Code, Antigravity), `$oxr` (Codex), or the standalone token `oxr`. Never activate for a generic review request, `cxr`, or `acxr`.
+description: Turns on session-wide code review by Claude Opus 5.6 at xhigh effort. Review each batch, fix agreed findings, and re-review until clean. Invoke only when the user types `/oxr` (Claude Code, Antigravity), `$oxr` (Codex), or the standalone token `oxr`. Never activate for a generic review request, `cxr`, or `acxr`.
 argument-hint: "[task]"
 allowed-tools: mcp__t3-code__orchestrator_capabilities, mcp__t3-code__delegate_task, mcp__t3-code__task_cancel, Bash(claude -p:*)
 ---
 
-# Claude Opus review mode
+# Claude Opus 5.6 review mode
 
-For the rest of the session, have the latest Claude Opus review every batch of code you write before you treat it as done. Check the findings, make the smallest fixes you agree with, and repeat until a round turns up nothing worth acting on.
+For the rest of the session, have Claude Opus 5.6 review every batch of code you write before you treat it as done. Check the findings, make the smallest fixes you agree with, and repeat until a round turns up nothing worth acting on.
 
-Start on any task in the user's message. Claude Code also passes it as an `ARGUMENTS:` line. Review any unreviewed code you already wrote this session as the first batch. If there's no task or code to review yet, say in one line that Opus review mode is on.
+Start on any task in the user's message. Claude Code also passes it as an `ARGUMENTS:` line. Review any unreviewed code you already wrote this session as the first batch. If there's no task or code to review yet, say in one line that Opus 5.6 review mode is on.
 
 ## When to review
 
@@ -26,7 +26,7 @@ Start on any task in the user's message. Claude Code also passes it as an `ARGUM
 
 Each round is one review delegate in T3 Code.
 
-1. Call `orchestrator_capabilities` with `search: "opus"` once per thread before the first review. Select the newest stable Claude Opus listed for the Claude provider, using its exact model ID and `xhigh` effort. For example, the target for Opus 5.5 is `{providerInstanceId: "claudeAgent", model: "claude-opus-5-5", options: {effort: "xhigh"}}`. If the provider is disabled, the latest model or effort is unavailable, or authentication or usage limits block the call, stop and report the problem. Do not substitute another model, lower the effort, or review the code yourself.
+1. Call `orchestrator_capabilities` with `search: "opus"` once per thread before the first review. Verify that Claude Opus 5.6 supports `xhigh` effort and set the target for every round to `{providerInstanceId: "claudeAgent", model: "claude-opus-5-6", options: {effort: "xhigh"}}`. If the provider is disabled, Opus 5.6 or xhigh effort is unavailable, or authentication or usage limits block the call, stop and report the problem. Do not substitute another model, lower the effort, or review the code yourself.
 2. Start the round with `delegate_task`: `role: "review"`, `mode: "async"`, default `shared` isolation (a worktree would leave out your uncommitted changes), the selected target, the brief below as `task`, and a new `clientRequestId` each round. Save the `taskId`.
 3. Wait for the completion notice and follow the `next` the call returns. Don't poll, don't start a second reviewer, and don't edit the files under review while it runs. On a timeout, transient error, or empty reply, cancel any still-running task with `task_cancel` and retry once with the same brief. If the retry fails, report the incomplete review.
 
@@ -34,10 +34,10 @@ Every round, including a re-review, is a new `delegate_task`. The child has no h
 
 The child runs with the thread's permissions, not a read-only sandbox, so the brief's "Review only" line is what keeps it from editing. If a reviewer changes files anyway, stop and tell the user before touching anything.
 
-Outside T3 Code (no T3 tools listed and a direct `orchestrator_capabilities` call fails), send the same brief to Claude Code. Use the CLI's `opus` alias to follow the latest release. Run from the repo root with a long timeout or in the background (in Claude Code, Bash with `run_in_background: true`). Use fresh files outside the repo each round.
+Outside T3 Code (no T3 tools listed and a direct `orchestrator_capabilities` call fails), send the same brief to Claude Code. Run from the repo root with a long timeout or in the background (in Claude Code, Bash with `run_in_background: true`). Use fresh files outside the repo each round.
 
 ```bash
-claude -p --model opus --effort xhigh --permission-mode plan < "<brief-file>" > "<out-file>"
+claude -p --model claude-opus-5-6 --effort xhigh --permission-mode plan < "<brief-file>" > "<out-file>"
 ```
 
 Keep plan mode enabled for review. Read the output file after the command exits. If the CLI fails or returns no review, report the problem and leave the batch unapproved.
